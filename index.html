@@ -147,6 +147,7 @@
       <div class="market-row"><span>Yield per branch</span><b id="mktYield">--</b></div>
       <div class="market-row"><span>New license price</span><b id="mktPrice">--</b></div>
       <div class="market-row"><span>Exit fee if you retire</span><b id="mktFee">--</b></div>
+      <div class="market-row"><span>Payout for retiring one branch</span><b id="mktPayout">--</b></div>
     </div>
 
     <div class="actions">
@@ -226,6 +227,7 @@ function render() {
   document.getElementById('mktYield').textContent = state.yieldPerBranch + ' STANDARD/day';
   document.getElementById('mktPrice').textContent = fmt(state.price) + ' STANDARD';
   document.getElementById('mktFee').textContent = state.fee + '%';
+  document.getElementById('mktPayout').textContent = fmt(retirePayout()) + ' STANDARD';
 
   var banner = document.getElementById('eventBanner');
   if (state.event === 'boom') {
@@ -238,6 +240,10 @@ function render() {
 
   document.getElementById('openBtn').disabled = state.balance < state.price || state.branches >= 10;
   document.getElementById('retireBtn').disabled = state.branches <= 0;
+}
+
+function retirePayout() {
+  return state.yieldPerBranch * 10 * (1 - state.fee / 100);
 }
 
 function dailyIncome() {
@@ -285,7 +291,7 @@ document.getElementById('openBtn').addEventListener('click', function(){
 
 document.getElementById('retireBtn').addEventListener('click', function(){
   if (state.branches <= 0) return;
-  var payout = state.yieldPerBranch * 10 * (1 - state.fee / 100);
+  var payout = retirePayout();
   state.balance += payout;
   state.branches -= 1;
   advanceDay();
